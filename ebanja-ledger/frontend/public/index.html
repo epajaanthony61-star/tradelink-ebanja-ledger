@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Ebanja Ledger - Mobile inventory management and automated credit tracking for Ugandan MSMEs">
+  <meta name="theme-color" content="#2563eb">
+  <title>Ebanja Ledger</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="stylesheet" href="/styles/main.css">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192x192.png">
+  <link rel="apple-touch-icon" href="/icons/icon-192x192.png">
+</head>
+<body>
+  <div id="app">
+    <!-- Header -->
+    <header class="app-header">
+      <h1>Ebanja Ledger</h1>
+      <div class="connection-status" id="connectionStatus">
+        <span class="status-indicator online">●</span>
+        <span class="status-text">Online</span>
+      </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-page="dashboard">
+        <span class="nav-icon">📊</span>
+        <span class="nav-label">Dashboard</span>
+      </button>
+      <button class="nav-item" data-page="inventory">
+        <span class="nav-icon">📦</span>
+        <span class="nav-label">Inventory</span>
+      </button>
+      <button class="nav-item" data-page="sales">
+        <span class="nav-icon">💰</span>
+        <span class="nav-label">Sales</span>
+      </button>
+      <button class="nav-item" data-page="customers">
+        <span class="nav-icon">👥</span>
+        <span class="nav-label">Customers</span>
+      </button>
+      <button class="nav-item" data-page="credits">
+        <span class="nav-icon">📋</span>
+        <span class="nav-label">Credits</span>
+      </button>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="content-area">
+      <!-- Dashboard Page -->
+      <section id="dashboard-page" class="page active">
+        <h2>Dashboard</h2>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <h3>Total Sales Today</h3>
+            <p class="stat-value" id="todaySales">UGX 0</p>
+          </div>
+          <div class="stat-card">
+            <h3>Items in Stock</h3>
+            <p class="stat-value" id="itemsInStock">0</p>
+          </div>
+          <div class="stat-card">
+            <h3>Low Stock Alerts</h3>
+            <p class="stat-value alert" id="lowStockAlerts">0</p>
+          </div>
+          <div class="stat-card">
+            <h3>Outstanding Credits</h3>
+            <p class="stat-value" id="outstandingCredits">UGX 0</p>
+          </div>
+        </div>
+        
+        <div class="recent-alerts" id="recentAlerts">
+          <h3>Recent Inventory Alerts</h3>
+          <div class="alerts-list"></div>
+        </div>
+      </section>
+
+      <!-- Inventory Page -->
+      <section id="inventory-page" class="page">
+        <h2>Inventory Management</h2>
+        <button class="btn-primary" id="addProductBtn">+ Add Product</button>
+        
+        <div class="product-list" id="productList">
+          <!-- Products will be loaded here -->
+        </div>
+      </section>
+
+      <!-- Sales Page -->
+      <section id="sales-page" class="page">
+        <h2>Record Sale</h2>
+        <form id="saleForm" class="sale-form">
+          <div class="form-group">
+            <label for="productSelect">Product</label>
+            <select id="productSelect" required>
+              <option value="">Select Product</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label for="quantity">Quantity</label>
+            <input type="number" id="quantity" min="1" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="amount">Amount (UGX)</label>
+            <input type="number" id="amount" min="0" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="customerSelect">Customer (Optional)</label>
+            <select id="customerSelect">
+              <option value="">Walk-in Customer</option>
+            </select>
+          </div>
+          
+          <div class="form-group checkbox-group">
+            <label>
+              <input type="checkbox" id="paidCheckbox" checked>
+              Paid Immediately
+            </label>
+          </div>
+          
+          <button type="submit" class="btn-primary btn-full">Record Sale</button>
+        </form>
+
+        <div class="sales-history">
+          <h3>Recent Sales</h3>
+          <div id="recentSales"></div>
+        </div>
+      </section>
+
+      <!-- Customers Page -->
+      <section id="customers-page" class="page">
+        <h2>Customers</h2>
+        <button class="btn-primary" id="addCustomerBtn">+ Add Customer</button>
+        
+        <div class="customer-list" id="customerList">
+          <!-- Customers will be loaded here -->
+        </div>
+      </section>
+
+      <!-- Credits Page -->
+      <section id="credits-page" class="page">
+        <h2>Credit Tracking</h2>
+        <div class="credits-list" id="creditsList">
+          <!-- Credit customers will be loaded here -->
+        </div>
+      </section>
+    </main>
+
+    <!-- Modal for adding products -->
+    <div id="productModal" class="modal">
+      <div class="modal-content">
+        <span class="close-btn">&times;</span>
+        <h3>Add/Edit Product</h3>
+        <form id="productForm">
+          <input type="hidden" id="productId">
+          <div class="form-group">
+            <label for="productName">Product Name</label>
+            <input type="text" id="productName" required>
+          </div>
+          <div class="form-group">
+            <label for="productCategory">Category</label>
+            <input type="text" id="productCategory" required>
+          </div>
+          <div class="form-group">
+            <label for="productPrice">Price (UGX)</label>
+            <input type="number" id="productPrice" min="0" required>
+          </div>
+          <div class="form-group">
+            <label for="productQuantity">Current Quantity</label>
+            <input type="number" id="productQuantity" min="0" required>
+          </div>
+          <div class="form-group">
+            <label for="reorderLevel">Reorder Level</label>
+            <input type="number" id="reorderLevel" min="0" required>
+          </div>
+          <button type="submit" class="btn-primary btn-full">Save Product</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal for adding customers -->
+    <div id="customerModal" class="modal">
+      <div class="modal-content">
+        <span class="close-btn">&times;</span>
+        <h3>Add/Edit Customer</h3>
+        <form id="customerForm">
+          <input type="hidden" id="customerId">
+          <div class="form-group">
+            <label for="customerName">Name</label>
+            <input type="text" id="customerName" required>
+          </div>
+          <div class="form-group">
+            <label for="customerPhone">Phone (e.g., +256701234567)</label>
+            <input type="tel" id="customerPhone" pattern="\+?[0-9]{10,15}" required>
+          </div>
+          <div class="form-group">
+            <label for="customerEmail">Email (Optional)</label>
+            <input type="email" id="customerEmail">
+          </div>
+          <button type="submit" class="btn-primary btn-full">Save Customer</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="/src/db.js"></script>
+  <script src="/src/app.js"></script>
+</body>
+</html>
